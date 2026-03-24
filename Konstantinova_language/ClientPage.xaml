@@ -33,6 +33,7 @@
                                 <RowDefinition Height="*"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
+                            
 
                             <Image Grid.Row="0" Grid.Column="0" Grid.RowSpan="6" Stretch="Uniform" Height="150" Margin="10">
                                 <Image.Source>
