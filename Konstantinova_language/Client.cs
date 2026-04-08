@@ -11,7 +11,8 @@ namespace Konstantinova_language
 {
     using System;
     using System.Collections.Generic;
-    
+    using System.Linq;
+
     public partial class Client
     {
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
@@ -28,10 +29,46 @@ namespace Konstantinova_language
         public string GenderCode { get; set; }
         public string Phone { get; set; }
         public string PhotoPath { get; set; }
+        public string PhotoPathFormat { get
+            {
+                if (string.IsNullOrWhiteSpace(PhotoPath))
+                    return null;
+
+                string projectPath = System.IO.Path.GetFullPath(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"..\.."));
+                string fullPath = System.IO.Path.Combine(projectPath, PhotoPath);
+
+                return System.IO.File.Exists(fullPath) ? fullPath : null;
+            }
+        }
         public System.DateTime Birthday { get; set; }
         public string Email { get; set; }
         public System.DateTime RegistrationDate { get; set; }
-    
+        public int countLesson
+        {
+            get
+            {
+                int count = 0;
+                foreach(ClientService s in ClientService)
+                {
+                    count++;
+                }
+                return count;
+            }
+        }
+        public DateTime? LastVisitDate
+        {
+            get
+            {
+                if (ClientService == null || !ClientService.Any())
+                    return null;
+
+                return ClientService
+                    .OrderByDescending(cs => cs.StartTime)
+                    .FirstOrDefault()?
+                    .StartTime;
+            }
+        }
+
         public virtual Gender Gender { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<ClientService> ClientService { get; set; }

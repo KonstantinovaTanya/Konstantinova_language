@@ -18,6 +18,28 @@
         <Grid Grid.Row="0" Background="#E7FABF"></Grid>
         <Grid Grid.Row="2" Background="#E7FABF"></Grid>
 
+        <WrapPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+            <StackPanel Orientation="Vertical" Margin="10">
+                <TextBlock Text="Введите для поиска" FontSize="20"></TextBlock>
+                <TextBox Name="TBoxSearch" TextChanged="TBoxSearch_TextChanged" Width="300" Height="30" FontSize="15" VerticalContentAlignment="Center"></TextBox>
+            </StackPanel>
+
+            <ComboBox Name="GenderComboBox" SelectionChanged="GenderComboBox_SelectionChanged"  FontSize="15" Width="100" Height="30" Margin="10" VerticalAlignment="Bottom" VerticalContentAlignment="Center">
+                <TextBlock>Все</TextBlock>
+                <TextBlock>Женский</TextBlock>
+                <TextBlock>Мужской</TextBlock>
+            </ComboBox>
+
+            <ComboBox Name="SortComboBox" SelectionChanged="SortComboBox_SelectionChanged"  Width="250" Height="30" FontSize="15" Margin="10" VerticalAlignment="Bottom" VerticalContentAlignment="Center">
+                <TextBlock>Нет</TextBlock>
+                <TextBlock>По фамилии (А-Я)</TextBlock>
+                <TextBlock>По дате последнего посещения</TextBlock>
+                <TextBlock>По количеству посещений</TextBlock>
+            </ComboBox>
+            
+            <Button Content="Добавить агента" Name="AddBtn" Click="AddBtn_Click"  VerticalAlignment="Bottom" Margin="10"></Button>
+        </WrapPanel>
+
         <ListView Name ="ClientListView" SelectionChanged="ClientListView_SelectionChanged"  Grid.Row="1" d:ItemsSource="{d:SampleData ItemCount=5}">
             <ListView.ItemTemplate>
                 <DataTemplate>
@@ -25,23 +47,31 @@
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="150"/>
-                                <ColumnDefinition Width="700"/>
+                                <ColumnDefinition Width="1000"/>
                             </Grid.ColumnDefinitions>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="*"/>
                                 <RowDefinition Height="*"/>
                                 <RowDefinition Height="*"/>
                                 <RowDefinition Height="*"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
-                            
 
-                            <Image Grid.Row="0" Grid.Column="0" Grid.RowSpan="6" Stretch="Uniform" Height="150" Margin="10">
+
+                            <Image Grid.Row="0" Grid.Column="0" Grid.RowSpan="7" Stretch="Uniform" Height="150" Margin="10">
                                 <Image.Source>
-                                    <Binding Path="PhotoPath"></Binding>
+                                    <Binding Path="PhotoPath">
+                                        <Binding.TargetNullValue>
+                                            <ImageSource>
+                                                res/picture.png
+                                            </ImageSource>
+                                        </Binding.TargetNullValue>
+                                    </Binding>
                                 </Image.Source>
                             </Image>
 
-                            
                             <StackPanel Grid.Column="1" Grid.Row="0" Orientation="Horizontal">
                                 <TextBlock Text="{Binding ID,StringFormat={}ID: {0}}" FontSize="20"></TextBlock>
                                 <TextBlock Text="{Binding FirstName,StringFormat={}   {0}}" FontSize="20"></TextBlock>
@@ -50,20 +80,56 @@
                             </StackPanel>
                             
                             <StackPanel  Grid.Column="1" Grid.Row="1" Orientation="Horizontal">
-                                <TextBlock Text="{Binding GenderCode, StringFormat={}Пол: {0}}" FontSize="20"></TextBlock>
-                                <TextBlock Text="{Binding Birthday, StringFormat={}   Дата рождения: {0:d}}" FontSize="20"></TextBlock>
+                                <TextBlock Text="{Binding Gender.Name, StringFormat={}Пол: {0}}" FontSize="20"></TextBlock>
+                                <TextBlock Text="{Binding Birthday, StringFormat={}   Дата рождения: dd.MM.yyyy}" FontSize="20"></TextBlock>
                             </StackPanel>
 
                             <StackPanel  Grid.Column="1" Grid.Row="2" Orientation="Horizontal">
                                 <TextBlock Text="{Binding Phone, StringFormat={}Телефон: {0}}" FontSize="20" Grid.Column="1" Grid.Row="3"></TextBlock>
                                 <TextBlock Text="{Binding Email, StringFormat={}   e-mail: {0}}" FontSize="20" Grid.Column="1" Grid.Row="4"></TextBlock>
                             </StackPanel>
-                            <TextBlock Text="{Binding RegistrationDate, StringFormat={}Дата регистрации: {0:d}}" FontSize="20" Grid.Column="1" Grid.Row="3"></TextBlock>
+                            
+                            <TextBlock Text="{Binding RegistrationDate, StringFormat=Дата регистрации: dd.MM.yyyy}" FontSize="20" Grid.Column="1" Grid.Row="3"></TextBlock>
+                            
+                            <TextBlock Text="{Binding LastVisitDate, StringFormat={}Дата последнего посещения: dd.MM.yyyy}" FontSize="20" Grid.Column="1" Grid.Row="4"></TextBlock>
+                            <TextBlock Text="{Binding countLesson, StringFormat={}Кол-во посещений: {0}}" FontSize="20" Grid.Column="1" Grid.Row="5"></TextBlock>
+
+                            <StackPanel  Grid.Column="1" Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="Удалить" Name="DeleteBtn" Click="DeleteBtn_Click"></Button>
+                                <Button Content="Редактировать" Name="EditBtn" Click="EditBtn_Click"></Button>
+                            </StackPanel>
+                            
                         </Grid>
                     </Border>
                 </DataTemplate>
             </ListView.ItemTemplate>
         </ListView>
+
+
+        <WrapPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+            
+            <TextBlock Name="PageTextBlock" FontSize="15" VerticalAlignment="Center"></TextBlock>
+            
+            <ComboBox Name="PageSizeCB" SelectionChanged="PageSizeCB_SelectionChanged" HorizontalAlignment="Right" Margin="10" Width="100" Height="30">
+                <TextBlock>10</TextBlock>
+                <TextBlock>50</TextBlock>
+                <TextBlock>200</TextBlock>
+                <TextBlock>Все</TextBlock>
+            </ComboBox>
+            
+            <StackPanel  HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button Name="LeftDirBtn" Click="LeftDirBtn_Click" Content="&lt;" Width="30" Height="30"></Button>
+                <ListBox Name="PageListBox" FontSize="20" MouseUp="PageListBox_MouseUp">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal"></WrapPanel>
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                </ListBox>
+                <Button Name="RightDirBtn" Click="RightDirBtn_Click" Content="&gt;" Width="30" Height="30"></Button>
+            </StackPanel>
+        </WrapPanel>
+        
 
     </Grid>
 </Page>
